@@ -75,6 +75,8 @@ Before running the daemon continuously on a laptop (especially with built-in spe
 - While Jarvis is speaking: immediately interrupts playback and cancels active generation.
 - While idle: toggles microphone listening (`Listening.` / `Standing by.`).
 
+##NOTE: DUE TO HEAVY FILE SIZE THE MODELS CANNOT BE UPLOADED . 
+
 ## Running Tests
 
 ```powershell
