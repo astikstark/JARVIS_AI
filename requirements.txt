@@ -1,0 +1,37 @@
+# Core Audio, VAD, CUDA STT, and British Piper TTS
+sounddevice==0.5.6
+silero-vad==6.3
+onnxruntime==1.32.0
+faster-whisper==1.2.1
+ctranslate2==4.8.3
+piper-tts==1.9.0
+numpy==2.5.5
+
+# NVIDIA CUDA 12 runtime DLLs for Windows CTranslate2 / faster-whisper
+nvidia-cublas-cu12
+nvidia-cudnn-cu12
+
+# LLM & Configuration
+openai==3.65.0
+python-dotenv==1.2.4
+pydantic==2.14.4
+httpx==0.29.0
+
+# Windows 11 Full-System Automation & Telemetry
+pywin32==312
+WMI==1.5.1
+uiautomation==2.0.29
+pywinauto==0.6.9
+PyGetWindow==0.0.9
+pycaw==20260927
+comtypes==1.5.0
+psutil==7.2.2
+nvidia-ml-py==13.615.71
+screen-brightness-control==0.27.2
+pyperclip==1.11.0
+PyAutoGUI==0.9.54
+keyboard==0.13.5
+playwright==1.65.3
+
+# Testing
+pytest==9.2.0

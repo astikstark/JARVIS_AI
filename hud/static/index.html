@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>J.A.R.V.I.S. // MK-VII 4K Holographic HUD</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='26' fill='none' stroke='%2300e5ff' stroke-width='6'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%2300e5ff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/static/hud.css" />
+</head>
+<body class="state-standby">
+  <!-- Full-viewport 4K WebGL2 3D Hologram Canvas -->
+  <canvas id="gl-canvas"></canvas>
+
+  <!-- Subtle holographic vignette & precision corner reticles -->
+  <div class="hud-vignette"></div>
+  <div class="hud-scanbeam"></div>
+
+  <div class="hud-grid">
+    <!-- TOP BAR -->
+    <header class="hud-topbar panel">
+      <div class="brand-cluster">
+        <div class="arc-badge"></div>
+        <div>
+          <div class="brand-title">J.A.R.V.I.S. <span class="dim">// MK-VII</span></div>
+          <div class="brand-sub" id="host-os">WINDOWS 11 NEURAL DAEMON</div>
+        </div>
+      </div>
+
+      <div class="status-cluster">
+        <div class="pill state-pill" id="daemon-state-pill">STANDBY</div>
+        <div class="metric-chip"><span>STT</span><strong id="lat-stt">CUDA</strong></div>
+        <div class="metric-chip"><span>PATH</span><strong id="lat-route">-- ms</strong></div>
+        <div class="metric-chip"><span>RENDER</span><strong id="render-res">--</strong></div>
+        <div class="metric-chip"><span>FPS</span><strong id="hud-fps">60</strong></div>
+      </div>
+
+      <div class="actions-cluster">
+        <div class="clock-readout">
+          <div id="hud-clock">--:--:--</div>
+          <div id="hud-uptime" class="dim">UP 00:00:00</div>
+        </div>
+        <button class="hud-btn active" id="btn-4k" title="Toggle 4K UHD (3840x2160) WebGL2 Supersampling">4K UHD</button>
+        <button class="hud-btn" id="btn-cam-reset" title="Reset 3D Hologram Camera">RESET 3D</button>
+        <button class="hud-btn" id="btn-fullscreen" title="Toggle Fullscreen">FULLSCREEN</button>
+      </div>
+    </header>
+
+    <!-- LEFT WING: SILICON, MEMORY & NETWORK TELEMETRY -->
+    <aside class="hud-wing left-wing">
+      <!-- CPU TELEMETRY -->
+      <section class="panel card">
+        <div class="card-head">
+          <span>CPU MATRIX</span>
+          <span class="badge" id="cpu-freq">-- MHz</span>
+        </div>
+        <div class="gauge-row">
+          <svg class="arc-svg" viewBox="0 0 120 120">
+            <circle class="arc-track" cx="60" cy="60" r="48" />
+            <circle class="arc-fill" id="arc-cpu" cx="60" cy="60" r="48" />
+            <text x="60" y="58" class="arc-val" id="cpu-pct">0%</text>
+            <text x="60" y="74" class="arc-lbl">CPU LOAD</text>
+          </svg>
+          <div class="core-bars" id="cpu-cores"></div>
+        </div>
+      </section>
+
+      <!-- NVIDIA GPU & VRAM REACTOR -->
+      <section class="panel card">
+        <div class="card-head">
+          <span id="gpu-name">NVIDIA RTX GPU</span>
+          <span class="badge" id="gpu-clock">-- MHz</span>
+        </div>
+        <div class="gauge-row">
+          <svg class="arc-svg" viewBox="0 0 120 120">
+            <circle class="arc-track" cx="60" cy="60" r="48" />
+            <circle class="arc-fill accent-gold" id="arc-gpu" cx="60" cy="60" r="48" />
+            <text x="60" y="58" class="arc-val" id="gpu-pct">0%</text>
+            <text x="60" y="74" class="arc-lbl">GPU CORE</text>
+          </svg>
+          <div class="kv-stack">
+            <div class="kv"><span>VRAM</span><strong id="gpu-vram">-- / -- MB</strong></div>
+            <div class="bar-track"><div class="bar-fill gold" id="bar-vram"></div></div>
+            <div class="kv"><span>TEMP / PWR</span><strong id="gpu-thermal">--°C / --W</strong></div>
+            <div class="bar-track"><div class="bar-fill thermal" id="bar-temp"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MEMORY, DISK & NETWORK -->
+      <section class="panel card">
+        <div class="card-head">
+          <span>MEMORY &amp; I/O FABRIC</span>
+          <span class="badge" id="ws-status">CONNECTING</span>
+        </div>
+        <div class="kv"><span>SYSTEM RAM</span><strong id="ram-text">-- / -- GB</strong></div>
+        <div class="bar-track"><div class="bar-fill" id="bar-ram"></div></div>
+
+        <div class="kv"><span>SYSTEM DRIVE</span><strong id="disk-text">-- GB FREE</strong></div>
+        <div class="bar-track"><div class="bar-fill" id="bar-disk"></div></div>
+
+        <div class="kv">
+          <span>NET THROUGHPUT</span>
+          <strong><span id="net-rx">0</span> ↓ / <span id="net-tx">0</span> ↑ KB/s</strong>
+        </div>
+        <canvas id="net-sparkline" class="spark-canvas"></canvas>
+      </section>
+    </aside>
+
+    <!-- CENTER VIEWPORT: 3D HOLOGRAM RETICLE -->
+    <main class="center-stage">
+      <div class="reticle-ring">
+        <div class="reticle-tag top">ARC CORE // <span id="core-state-tag">STANDBY</span></div>
+        <div class="reticle-tag bottom">DRAG TO ORBIT • SCROLL TO ZOOM</div>
+      </div>
+
+      <!-- Guardrail Confirmation Banner (hidden unless confirm_required) -->
+      <div class="confirm-overlay hidden" id="confirm-banner">
+        <div class="confirm-title">GUARDRAIL CONFIRMATION REQUIRED</div>
+        <div class="confirm-msg" id="confirm-msg">Confirm irreversible action?</div>
+        <div class="confirm-actions">
+          <button class="hud-btn danger" id="btn-confirm-yes">CONFIRM (Y)</button>
+          <button class="hud-btn" id="btn-confirm-no">CANCEL (N)</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- RIGHT WING: POWER, AUDIO, ACTIVE WINDOW & TACTICAL CONTROL -->
+    <aside class="hud-wing right-wing">
+      <!-- POWER & DISPLAY -->
+      <section class="panel card">
+        <div class="card-head">
+          <span>POWER &amp; DISPLAY</span>
+          <span class="badge" id="bat-state">AC</span>
+        </div>
+        <div class="gauge-row">
+          <svg class="arc-svg" viewBox="0 0 120 120">
+            <circle class="arc-track" cx="60" cy="60" r="48" />
+            <circle class="arc-fill accent-emerald" id="arc-bat" cx="60" cy="60" r="48" />
+            <text x="60" y="58" class="arc-val" id="bat-pct">--%</text>
+            <text x="60" y="74" class="arc-lbl">BATTERY</text>
+          </svg>
+          <div class="kv-stack">
+            <div class="kv"><span>REMAINING</span><strong id="bat-rem">--</strong></div>
+            <div class="kv"><span>BRIGHTNESS</span><strong id="bright-val">--%</strong></div>
+            <input type="range" min="0" max="100" value="70" class="hud-slider" id="slider-brightness" />
+          </div>
+        </div>
+      </section>
+
+      <!-- WASAPI AUDIO & VOICE PIPELINE -->
+      <section class="panel card">
+        <div class="card-head">
+          <span>WASAPI &amp; VOICE PIPELINE</span>
+          <button class="hud-btn mini" id="btn-mute">MUTE</button>
+        </div>
+        <div class="kv"><span>MASTER VOLUME</span><strong id="vol-val">--%</strong></div>
+        <input type="range" min="0" max="100" value="50" class="hud-slider" id="slider-volume" />
+        <div class="kv"><span>MIC RMS / VAD</span><strong id="mic-metrics">0.000 / 0.00</strong></div>
+        <div class="bar-track"><div class="bar-fill gold" id="bar-vad"></div></div>
+        <div class="kv"><span>FOCUS WINDOW</span><strong class="truncate" id="active-win">Desktop</strong></div>
+      </section>
+
+      <!-- TACTICAL WINDOWS 11 CONTROLS & TOP PROCESSES -->
+      <section class="panel card">
+        <div class="card-head">
+          <span>TACTICAL CONTROL &amp; TASKS</span>
+          <span class="badge" id="barge-badge">BARGE-IN ARMED</span>
+        </div>
+        <div class="tactical-grid">
+          <button class="hud-btn" data-action="snap_window" data-pos="left">SNAP LEFT</button>
+          <button class="hud-btn" data-action="snap_window" data-pos="right">SNAP RIGHT</button>
+          <button class="hud-btn" data-action="media" data-cmd="play_pause">PLAY / PAUSE</button>
+          <button class="hud-btn" data-action="media" data-cmd="next">NEXT TRACK</button>
+          <button class="hud-btn" data-action="launch_app" data-app="vs code">VS CODE</button>
+          <button class="hud-btn" data-action="screenshot">SCREENSHOT</button>
+          <button class="hud-btn" data-action="lock_screen">LOCK PC</button>
+          <button class="hud-btn danger" data-action="barge_in">STOP SPEECH</button>
+        </div>
+        <div class="proc-list" id="proc-list"></div>
+      </section>
+    </aside>
+
+    <!-- BOTTOM CONSOLE: 4K OSCILLOSCOPE + NEURAL TRANSCRIPT & COMMAND INPUT -->
+    <footer class="hud-bottom panel">
+      <div class="scope-box">
+        <div class="scope-label">VOICE &amp; SYNTHESIS OSCILLOSCOPE</div>
+        <canvas id="scope-canvas"></canvas>
+      </div>
+      <div class="console-box">
+        <div class="feed" id="neural-feed">
+          <div class="feed-item jarvis"><span class="tag">JARVIS</span> Holographic telemetry link initialized.</div>
+        </div>
+        <form class="cmd-form" id="cmd-form">
+          <span class="prompt">&gt;</span>
+          <input type="text" id="cmd-input" placeholder="Issue voice or text directive (e.g. 'set volume to 60', 'check gpu', 'open vs code')..." autocomplete="off" />
+          <button type="submit" class="hud-btn active">EXECUTE</button>
+        </form>
+      </div>
+    </footer>
+  </div>
+
+  <script src="/static/webgl_core.js"></script>
+  <script src="/static/hud.js"></script>
+</body>
+</html>
