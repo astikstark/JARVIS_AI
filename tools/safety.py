@@ -221,7 +221,7 @@ def _extract_shell_delete_targets(arg_segment: str) -> list[str]:
 
 
 class SafetyGuard:
-    """Evaluates tool calls and commands to keep safe actions zero-friction."""
+    """Evaluates tool calls and commands to allow safe actions and gate destructive ones."""
 
     def assess_action(
         self,

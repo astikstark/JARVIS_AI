@@ -316,7 +316,7 @@ class JarvisDaemon:
         self._turn_cancel_event.clear()
         self._emit_hud("transcript", {"role": "user", "text": cleaned})
 
-        # 1. Zero-latency deterministic Fast-Path Router (<50ms)
+        # 1. Deterministic fast-path router (<50ms)
         route: RouteResult = self.fast_router.route(cleaned)
         if route.matched:
             logger.info("FastRouter [%s | %.2fms]: %s", route.intent, route.elapsed_ms, route.response_text)

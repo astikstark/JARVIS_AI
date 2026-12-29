@@ -1,8 +1,7 @@
 /**
- * Jarvis 4K WebGL2 3D Holographic Engine
- * Renders a volumetric plasma Arc Reactor core, counter-rotating 3D Stark
- * gyroscopic rings, geodesic containment cage, 3,200-particle spherical nebula,
- * audio-reactive 3D spectrum halo, and perspective sonar horizon grid.
+ * Jarvis WebGL2 3D HUD Renderer
+ * Draws the central sphere core, counter-rotating rings, wireframe cage,
+ * 3,200-particle sphere, audio spectrum ring, and perspective grid.
  */
 
 (function (global) {
@@ -154,7 +153,7 @@
       float ndotv = abs(dot(N, V));
       float fresnel = pow(1.0 - ndotv, 2.6);
 
-      // Intricate Stark Arc Reactor plasma filaments & latitude energy ribs
+      // Latitude and meridian lines on the central sphere
       float rings = pow(0.5 + 0.5 * sin(vLocalPos.y * 28.0 - uTime * 4.2), 3.0);
       float meridians = pow(0.5 + 0.5 * sin(atan(vLocalPos.z, vLocalPos.x) * 10.0 + uTime * 2.0), 3.0);
       float lattice = smoothstep(0.55, 0.98, max(rings, meridians));
@@ -633,7 +632,7 @@
       gl.bindVertexArray(this.spectrum.vao);
       gl.drawArrays(gl.LINES, 0, this.spectrum.count);
 
-      // 4. Inner Volumetric Arc Reactor Core (backface culled for crisp translucent filaments)
+      // 4. Inner Core (backface culled)
       gl.enable(gl.CULL_FACE);
       gl.useProgram(this.coreProg);
       const coreScale = 0.92 + this.audioEnergy * 0.14;

@@ -1,7 +1,7 @@
-"""Zero-latency deterministic Fast-Path Command Router (<50ms).
+"""Fast-path deterministic command router (<50ms).
 
-Intercepts common system commands via compiled regex and lightweight
-character/token cosine matching before touching the LLM.
+Intercepts common system commands via compiled regexes and character/token
+cosine matching before calling the LLM.
 """
 
 from __future__ import annotations
@@ -113,7 +113,7 @@ def _normalize_utterance(text: str) -> str:
 
 
 def _char_ngram_vector(text: str) -> Counter[str]:
-    """Build lightweight word + 3-gram vector for zero-latency semantic fallback."""
+    """Build a word and character 3-gram vector for phrase matching fallback."""
     norm = re.sub(r"[^a-z0-9\s]", "", text.lower()).strip()
     vec: Counter[str] = Counter()
     for word in norm.split():

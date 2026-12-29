@@ -1,4 +1,4 @@
-"""Comprehensive modular Windows 11 control suite for Jarvis.
+"""Windows 11 system, UI, audio, file, and browser control tools for Jarvis.
 
 Covers:
 1. Unrestricted PowerShell & WMI/CIM + WSL2 execution (guarded by SafetyGuard).
