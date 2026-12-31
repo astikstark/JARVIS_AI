@@ -1,0 +1,11 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"
+markers = [
+    "hardware: tests requiring local audio, GPU, or Windows desktop session",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
